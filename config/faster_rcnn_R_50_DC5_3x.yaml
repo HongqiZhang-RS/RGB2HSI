@@ -1,0 +1,15 @@
+_BASE_: "./Base-RCNN-DilatedC5.yaml"
+MODEL:
+#  WEIGHTS: "./model_final_R50-DC5.pkl"
+#  WEIGHTS: "./model_final_R101_FPN_Copy_Patse.pkl"
+  WEIGHTS: "./output/model_final.pth"
+  MASK_ON: False
+  RESNETS:
+    DEPTH: 50
+  ROI_HEADS:
+    NUM_CLASSES: 1
+DATALOADER:
+  FILTER_EMPTY_ANNOTATIONS: True
+SOLVER:
+  STEPS: (10000, 15000)
+  MAX_ITER: 20000

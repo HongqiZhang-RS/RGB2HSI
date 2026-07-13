@@ -1,0 +1,85 @@
+MODEL:
+  META_ARCHITECTURE: "GAD_Spa_Do_GeneralizedRCNN_withoutRes"
+  BACKBONE:
+    NAME: "build_resnet_fpn_backbone"
+#  WEIGHTS: "./output/model_0005999.pth"
+#  WEIGHTS: "./output/model_final.pth"
+  WEIGHTS: "./model_final_R101_FPN_Copy_Patse.pkl"
+#  WEIGHTS: "/home/omnisky/data/ZHQ/code/DA_Faster_RGB2HSI_version2/output/SIMD2LWP2/model_0002999.pth"
+  RESNETS:
+    OUT_FEATURES: ["res2", "res3", "res4", "res5"]
+    DEPTH: 101
+  FPN:
+    IN_FEATURES: ["res2", "res3", "res4", "res5"]
+  ANCHOR_GENERATOR:
+#    SIZES: [[8], [16], [32], [64], [128]]  # One size for each in feature map M2SODAI
+#    SIZES: [[32], [64], [128], [256], [512]]  # One size for each in feature map  SIMD
+    SIZES: [8, 16, 32, 64, 128, 256]
+    ASPECT_RATIOS: [[ 0.33, 0.5, 1.0, 2.0, 3.0]]
+  RPN:
+    IN_FEATURES: ["p2", "p3", "p4", "p5"]
+    PRE_NMS_TOPK_TRAIN: 4000  # Per FPN level
+    PRE_NMS_TOPK_TEST: 2000  # Per FPN level
+    # Detectron1 uses 2000 proposals per-batch,
+    # (See "modeling/rpn/rpn_outputs.py" for details of this legacy issue)
+    # which is approximately 1000 proposals per-image since the default batch size for FPN is 2.
+    POST_NMS_TOPK_TRAIN: 1000
+    POST_NMS_TOPK_TEST: 1000
+  ROI_HEADS:
+    NAME: "StandardROIHeads"
+    IN_FEATURES: ["p2", "p3", "p4", "p5"]
+    NUM_CLASSES: 3
+    NMS_THRESH_TEST: 0.5
+  ROI_BOX_HEAD:
+    NAME: "FastRCNNConvFCHead"
+    NUM_FC: 2
+    POOLER_RESOLUTION: 14
+    USE_FOCAL_CE: True
+  ROI_MASK_HEAD:
+    NAME: "MaskRCNNConvUpsampleHead"
+    NUM_CONV: 4
+    POOLER_RESOLUTION: 14
+  LOSS_RECON: 0.1
+  LOSS_DISCRIMINATOR: 0.0001
+  LOSS_SEG: 0.001
+  LOSS_SALI: 0.001
+  LOSS_CALIBRATION: 0.001
+
+# when hsi, related para is invalided.
+DATASETS:
+#  TRAIN: ("SIMD_train",)
+#  TRAIN: ("m2sodai_hsi_train",)
+  TRAIN: ("SIMD_train_filterd", "LWP_hsi_train_v2")
+#  TEST: ("SIMD_val",)
+#  TEST: ("m2sodai_hsi_val",)
+  TEST: ("LWP_hsi_val_v2",)
+#  TEST: ("SIMD_val_filterd",)
+DATALOADER:
+  SAMPLER_TRAIN: "RepeatFactorTrainingSampler"
+  REPEAT_THRESHOLD: 0.3
+#  NUM_WORKERS: 0
+SOLVER:
+  IMS_PER_BATCH: 4
+  BASE_LR: 0.005
+  STEPS: (7000, 9000)
+  MAX_ITER: 15000
+  CHECKPOINT_PERIOD: 3000  # 修改此值调整保存频率
+INPUT:
+  MIN_SIZE_TRAIN: (224,)
+#  MIN_SIZE_TRAIN: (224,)
+#  MAX_SIZE_TRAIN: 224
+  MAX_SIZE_TRAIN: 1333
+  MIN_SIZE_TEST: 224
+  MAX_SIZE_TEST: 224
+TEST:
+  EVAL_PERIOD: 1000
+  AUG:
+    ENABLED: False
+    MIN_SIZES: (224, 360,)    # 你想测试的最小边长列表
+    MAX_SIZE: 500                 # 最大边长
+    FLIP: True                    # 是否做左右翻转
+
+
+OUTPUT_DIR: "/sda/zhq/RGB2HSI/SIMD2LWP2_withoutRes/"
+VERSION: 2
+SEED: 42
